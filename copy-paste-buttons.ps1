@@ -1,5 +1,5 @@
-﻿# Floating Ctrl+C / Ctrl+V buttons for Windows
-# Top = Ctrl+C, bottom = Ctrl+V, drag = move, right-click = close
+﻿# Left-Hand Liberator: floating Ctrl+C / Ctrl+V / Space buttons for Windows
+# Top = Ctrl+C, middle = Ctrl+V, bottom = Space, drag = move, right-click = close
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
@@ -13,16 +13,17 @@ public static class KeyHelper {
     [DllImport("user32.dll")]
     static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
     const uint KEYUP = 2;
-    public static void CtrlPlus(byte vk) {
-        keybd_event(0x11, 0, 0, UIntPtr.Zero);      // Ctrl down
-        keybd_event(vk, 0, 0, UIntPtr.Zero);        // key down
-        keybd_event(vk, 0, KEYUP, UIntPtr.Zero);    // key up
-        keybd_event(0x11, 0, KEYUP, UIntPtr.Zero);  // Ctrl up
+    public static void Press(byte vk, bool ctrl) {
+        if (ctrl) keybd_event(0x11, 0, 0, UIntPtr.Zero);      // Ctrl down
+        keybd_event(vk, 0, 0, UIntPtr.Zero);                  // key down
+        keybd_event(vk, 0, KEYUP, UIntPtr.Zero);              // key up
+        if (ctrl) keybd_event(0x11, 0, KEYUP, UIntPtr.Zero);  // Ctrl up
     }
 }
 
 public class KeyButton : Label {
     public byte Vk;
+    public bool Ctrl;
     public string Caption;
     public string DoneText;
 }
@@ -67,7 +68,7 @@ public class CopyPasteForm : Form {
         StartPosition = FormStartPosition.Manual;
         ShowInTaskbar = false;
         TopMost = true;
-        Size = new Size(BtnW, BtnH * 2 + 1);
+        Size = new Size(BtnW, BtnH * 3 + 2);
         Rectangle wa = Screen.PrimaryScreen.WorkingArea;
         Location = new Point(wa.Right - Width - 24, wa.Bottom - Height - 24);
         BackColor = Divider;
@@ -75,16 +76,17 @@ public class CopyPasteForm : Form {
         Region = System.Drawing.Region.FromHrgn(CreateRoundRectRgn(0, 0, Width + 1, Height + 1, 18, 18));
 
         ContextMenuStrip menu = new ContextMenuStrip();
-        menu.Items.Add("關閉 Close", null, delegate { Close(); });
+        menu.Items.Add("\u95DC\u9589 Close", null, delegate { Close(); });
 
-        // top: Ctrl+C   bottom: Ctrl+V
-        AddButton("Ctrl+C", "✓ 已複製", 0x43, 0, menu);           // "copied"
-        AddButton("Ctrl+V", "✓ 已貼上", 0x56, BtnH + 1, menu);     // "pasted"
+        // top: Ctrl+C   middle: Ctrl+V   bottom: Space
+        AddButton("Ctrl+C", "\u2713 \u5DF2\u8907\u88FD", 0x43, true,  0,              menu);  // "copied"
+        AddButton("Ctrl+V", "\u2713 \u5DF2\u8CBC\u4E0A", 0x56, true,  BtnH + 1,       menu);  // "pasted"
+        AddButton("Space",  "\u2713 \u7A7A\u767D",         0x20, false, (BtnH + 1) * 2, menu);  // "space"
     }
 
-    void AddButton(string caption, string doneText, byte vk, int top, ContextMenuStrip menu) {
+    void AddButton(string caption, string doneText, byte vk, bool ctrl, int top, ContextMenuStrip menu) {
         KeyButton b = new KeyButton();
-        b.Vk = vk; b.Caption = caption; b.DoneText = doneText;
+        b.Vk = vk; b.Ctrl = ctrl; b.Caption = caption; b.DoneText = doneText;
         b.SetBounds(0, top, BtnW, BtnH);
         b.TextAlign = ContentAlignment.MiddleCenter;
         b.ForeColor = Color.White;
@@ -125,7 +127,7 @@ public class CopyPasteForm : Form {
         mouseDown = false;
         KeyButton b = activeBtn;
         if (dragging) { b.BackColor = Normal; return; }
-        KeyHelper.CtrlPlus(b.Vk);
+        KeyHelper.Press(b.Vk, b.Ctrl);
         b.Text = b.DoneText;
         b.BackColor = Done;
         System.Windows.Forms.Timer t = (System.Windows.Forms.Timer)b.Tag;

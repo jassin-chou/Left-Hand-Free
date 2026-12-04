@@ -1,9 +1,9 @@
 # 左手解放器 Left-Hand Liberator
 
-> 左手解放器：螢幕上浮著 Ctrl+C / Ctrl+V 按鈕，用滑鼠就能複製貼上，免安裝。
-> Left-Hand Liberator: floating Ctrl+C / Ctrl+V buttons for Windows. Copy & paste with just your mouse, no install.
+> 左手解放器：螢幕上浮著 Ctrl+C / Ctrl+V / 空白鍵按鈕，用滑鼠就能複製、貼上、按空白，免安裝。
+> Left-Hand Liberator: floating Ctrl+C / Ctrl+V / Space buttons for Windows. Copy, paste and press Space with just your mouse, no install.
 
-在 Windows 螢幕上浮著兩顆小按鈕：上面是 **Ctrl+C（複製）**，下面是 **Ctrl+V（貼上）**。適合觸控螢幕、只用滑鼠或不方便按鍵盤的時候使用。
+在 Windows 螢幕上浮著三顆小按鈕，由上而下是 **Ctrl+C（複製）**、**Ctrl+V（貼上）**、**Space（空白鍵）**。適合觸控螢幕、只用滑鼠或不方便按鍵盤的時候使用。
 
 - 不用安裝任何軟體，只用 Windows 內建的 PowerShell
 - 按鈕永遠浮在最上層，點了也不會搶走原本視窗的焦點
@@ -33,8 +33,9 @@ git clone https://github.com/jassin-chou/Left-Hand-Free.git
 
 | 動作 | 效果 |
 | --- | --- |
-| 點上面的按鈕 | 送出 Ctrl+C，按鈕變綠顯示「✓ 已複製」 |
-| 點下面的按鈕 | 送出 Ctrl+V，按鈕變綠顯示「✓ 已貼上」 |
+| 點最上面的按鈕 | 送出 Ctrl+C，按鈕變綠顯示「✓ 已複製」 |
+| 點中間的按鈕 | 送出 Ctrl+V，按鈕變綠顯示「✓ 已貼上」 |
+| 點最下面的按鈕 | 送出空白鍵，按鈕變綠顯示「✓ 空白」 |
 | 按住拖曳 | 移動按鈕位置 |
 | 按右鍵 →「關閉」 | 關閉按鈕 |
 
